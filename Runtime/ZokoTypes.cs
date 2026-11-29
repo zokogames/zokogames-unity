@@ -19,6 +19,11 @@ namespace ZokoGames
         public string Code;
         public string Message;
         public string ContainerId;
+        /// <summary>
+        /// True on a <c>purchaseInitFailed</c> from <c>Store.BuyItem</c> when the payment may still go through (SDK 1.10.0):
+        /// read the inventory again shortly and do not ask the player to buy again. False on every other error.
+        /// </summary>
+        public bool Pending;
 
         public ZokoError(string code, string message, string containerId = null)
         {
@@ -33,10 +38,11 @@ namespace ZokoGames
         internal static ZokoError From(object json)
         {
             if (json == null) return new ZokoError("other", "Unknown error");
+            var pending = ZokoJson.Get(json, "pending");
             return new ZokoError(
                 ZokoJson.Str(json, "code", "other"),
                 ZokoJson.Str(json, "message", ""),
-                ZokoJson.Get(json, "containerId") as string);
+                ZokoJson.Get(json, "containerId") as string) { Pending = pending is bool && (bool)pending };
         }
     }
 

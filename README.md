@@ -4,7 +4,7 @@ UPM package `com.zokogames.sdk` (Unity 2021.3 or newer). A static facade, `ZokoS
 `window.ZokoGames.SDK` (`https://sdk.zokogames.com/zokogames-sdk-v1.js`) through a `.jslib` bridge. In the Editor and in every
 non-WebGL player a built-in simulator answers instead, so the game runs unchanged without a browser.
 
-Version 1.8.3 (written against the JavaScript SDK `@zoko/sdk` 1.8.1). Changes: [CHANGELOG.md](./CHANGELOG.md).
+Version 1.10.0 (written against the JavaScript SDK `@zoko/sdk` 1.10.0). Changes: [CHANGELOG.md](./CHANGELOG.md).
 Status: run in Unity 6 (6000.3.28f1). Embedded in a full URP game, the package imported and compiled with no warnings, and a
 release WebGL build (Brotli, IL2CPP high stripping) ran in Chrome against the production SDK: in the portal frame as a guest and
 in local mode, with init, loading progress, gameplay start and stop, settings and the mute switch, cloud save and restore,
@@ -16,6 +16,8 @@ support.
 
 | Wrapper | ZokoGames SDK |
 |---|---|
+| 1.10.0 | @zoko/sdk 1.10.0 |
+| 1.9.0 | @zoko/sdk 1.9.0 |
 | 1.8.3 | @zoko/sdk 1.8.1 |
 | 1.8.2 | @zoko/sdk 1.8.0 |
 | 1.8.1 | @zoko/sdk 1.8.0 |
@@ -220,6 +222,7 @@ Every member of the JavaScript SDK is available. Names follow C# PascalCase: `SD
 | `achievements.list` | `Achievements.List(cb)` / `ListAsync()` | `List<ZokoAchievement>`. |
 | `achievements.unlock` | `Achievements.Unlock(key, cb)` / `UnlockAsync(key)` | `ZokoUnlockResult`; guests and unknown keys give `Ok` false with a `Reason`. |
 | `achievements.onUnlock` | `Achievements.OnUnlock` (event `Action<ZokoAchievement>`) | Raised when an achievement unlocks. |
+| `debug.integrationReport` | Not wrapped in C#: the summary prints to the browser console by itself | SDK 1.9.0. Local mode and `?sdk_debug=true` only; the browser console shows the analytics integration check a few seconds after the last call. |
 
 ### Leaderboard score encryption
 
@@ -280,7 +283,7 @@ void OnCellClicked(int cell)
 
 ## Error codes
 
-Every failure carries a code and a message (`ZokoError.Code`, `ZokoError.Message`, `ZokoError.ContainerId`). Banner errors also carry the container id.
+Every failure carries a code and a message (`ZokoError.Code`, `ZokoError.Message`, `ZokoError.ContainerId`, `ZokoError.Pending`). Banner errors also carry the container id; `Pending` (SDK 1.10.0) is true only on a `Store.BuyItem` failure whose payment may still go through.
 Compare against the constants instead of string literals: `if (err.Is(ZokoErrorCodes.Store.PurchaseCancelled)) ...`; `ZokoErrorCodes.Store.All` lists every code of a module.
 
 | Code | Meaning |
@@ -308,7 +311,7 @@ Compare against the constants instead of string literals: `if (err.Is(ZokoErrorC
 | `other` | Any other failure; read the message. |
 | `purchaseCancelled` | The player closed the checkout. |
 | `purchaseInProgress` | A purchase is already running. |
-| `purchaseInitFailed` | The checkout could not be opened (for example an unknown item id). |
+| `purchaseInitFailed` | The checkout could not be opened (for example an unknown item id). When the payment may still go through (SDK 1.10.0: checkout closed or timed out before the payment was confirmed, or a coin purchase got no answer), `err.Pending` is `true`: read the inventory again shortly and do not ask the player to buy again. |
 | `rateLimited` | Friends were requested more often than every 250 ms. |
 | `requestInProgress` | A request of the same kind is already running. |
 | `sdkDisabled` | The SDK is disabled where the game is embedded. |
